@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS 與 JavaScript 小測驗</title>
+<style>
+  body { font-family: "Microsoft JhengHei", sans-serif; background: #f5f7fa; color: #222; max-width: 760px; margin: 0 auto; padding: 24px; line-height: 1.6; }
+  h1 { color: #0b3c5d; }
+  fieldset { background: #fff; border: 1px solid #d5dde5; border-radius: 10px; margin: 0 0 16px; padding: 16px 20px; }
+  legend { font-weight: bold; padding: 0 6px; }
+  label { display: block; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+  label:hover { background: #e3f0fa; }
+  label.correct { background: #d8f3dc; }
+  label.wrong { background: #ffd9d9; }
+  code, pre { font-family: Consolas, monospace; background: #eef1f4; border-radius: 4px; }
+  code { padding: 0 4px; }
+  pre { padding: 10px 14px; white-space: pre-wrap; }
+  button { font-size: 16px; padding: 8px 20px; margin-right: 8px; border: 0; border-radius: 6px; background: #328cc1; color: #fff; cursor: pointer; }
+  #result { font-size: 20px; font-weight: bold; }
+  input[type=text] { font-size: 16px; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<h1>CSS 與 JavaScript 小測驗</h1>
+<p>共 10 題單選題，每題 10 分。填寫學號、姓名並作答完畢後按「交卷」，每人限交一次。</p>
+<p>學號：<input type="text" id="sid" maxlength="20">　姓名：<input type="text" id="sname" maxlength="30"></p>
+<form id="quiz"></form>
+<button type="button" id="submit">交卷</button>
+<button type="button" id="reset">重新作答</button>
+<p id="result" aria-live="polite"></p>
+
+<script>
+// ▼▼ 請填入您的 Supabase 專案設定（Project Settings > API Keys）▼▼
+const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_KEY = "YOUR-PUBLISHABLE-KEY";   // publishable 或 anon key，切勿填 secret / service_role
+// ▲▲ ------------------------------------------------------------ ▲▲
+
+// q:題目  code:程式片段  opts:選項（標準答案只存在資料庫端）
+const questions = [
+  { q: "依照下列 CSS，<h1> 標題文字會是什麼顏色？", code: "h1 { color: blue; font-size: 24px; }\np  { color: red;  font-size: 16px; }",
+    opts: ["紅色", "藍色", "黑色", "綠色"] },
+  { q: "CSS 規則 p { color: red; } 中的 p 代表什麼？",
+    opts: ["id 為 p 的元素", "class 為 p 的元素", "網頁中所有的 <p> 元素", "只有第一個 <p> 元素"] },
+  { q: "範例 csstest.html 中，CSS 樣式寫在哪個標籤裡？",
+    opts: ["<style>", "<script>", "<css>", "<body>"] },
+  { q: "下列樣式何時會生效？", code: ".minimal-hover:hover {\n  transform: translateY(-2px);\n}",
+    opts: ["網頁一載入時", "按下鍵盤時", "捲動網頁時", "滑鼠移到 class 為 minimal-hover 的元素上時"] },
+  { q: "document.getElementById('demo') 的作用是什麼？",
+    opts: ["建立一個名為 demo 的新元素", "取得 id 為 demo 的元素", "取得所有 class 為 demo 的元素", "刪除 id 為 demo 的元素"] },
+  { q: "按下按鈕後會發生什麼事？", code: "<p id=\"demo\">JavaScript can change HTML content.</p>\n<button onclick=\"document.getElementById('demo').innerHTML = 'Hello JavaScript!'\">Click Me!</button>",
+    opts: ["段落文字被換成 Hello JavaScript!", "段落後面再加上 Hello JavaScript!", "跳出警告視窗顯示 Hello JavaScript!", "按鈕文字變成 Hello JavaScript!"] },
+  { q: "在按鈕的 onclick 中執行 innerHTML = Date()，會顯示什麼？",
+    opts: ["文字「Date()」", "網頁最後修改日期", "按下按鈕當時的日期與時間", "固定顯示 1970 年 1 月 1 日"] },
+  { q: "要用 JavaScript 把段落字型放大為 35px，哪一行正確？",
+    opts: ["document.getElementById('demo').fontSize = '35px'", "document.getElementById('demo').style.font-size = '35px'", "document.getElementById('demo').css.fontSize = '35px'", "document.getElementById('demo').style.fontSize = '35px'"] },
+  { q: "執行下列程式後，段落會如何？", code: "document.getElementById('demo').style.display = 'none';",
+    opts: ["變成透明，但仍佔版面位置", "被隱藏，且不佔版面位置", "從 HTML 原始碼中永久刪除", "文字顏色變成白色"] },
+  { q: "個人網站中的這行程式有什麼作用？", code: "entry.target.classList.add('is-visible');",
+    opts: ["替元素加上 is-visible 類別，使其套用淡入後的樣式", "移除元素的 is-visible 類別", "把元素的 id 改為 is-visible", "檢查元素是否看得見並回傳 true 或 false"] }
+];
+
+const letters = ["A", "B", "C", "D"];
+const form = document.getElementById("quiz");
+
+// 一律用 textContent，讓 <h1> 之類的文字原樣顯示
+function make(tag, text, parent) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+questions.forEach((item, i) => {
+  const box = make("fieldset", "", form);
+  make("legend", `第 ${i + 1} 題`, box);
+  make("div", item.q, box);
+  if (item.code) make("pre", item.code, box);
+  item.opts.forEach((opt, j) => {
+    const label = make("label", "", box);
+    const radio = make("input", "", label);
+    radio.type = "radio";
+    radio.name = "q" + i;
+    radio.value = j;
+    label.appendChild(document.createTextNode(` (${letters[j]}) ${opt}`));
+  });
+});
+
+const submitBtn = document.getElementById("submit");
+const result = document.getElementById("result");
+const ERRORS = {
+  ALREADY_SUBMITTED: "這個學號已經交過卷了。",
+  INVALID_STUDENT: "學號或姓名格式不正確。",
+  INVALID_ANSWERS: "作答資料不完整。"
+};
+
+// 呼叫資料庫函式 submit_quiz：評分與存檔都在 Supabase 端完成
+async function sendToSupabase(body) {
+  const headers = { "Content-Type": "application/json", apikey: SUPABASE_KEY };
+  if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;  // 舊式 anon key
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_quiz`, { method: "POST", headers, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(ERRORS[data.message] || "存檔失敗：" + (data.message || res.status));
+  return data;
+}
+
+submitBtn.addEventListener("click", async () => {
+  const sid = document.getElementById("sid").value.trim();
+  const sname = document.getElementById("sname").value.trim();
+  if (!sid || !sname) { result.textContent = "請先填寫學號與姓名。"; return; }
+
+  const boxes = [...form.querySelectorAll("fieldset")];
+  const picked = boxes.map(box => box.querySelector("input:checked"));
+  const unanswered = picked.flatMap((p, i) => p ? [] : [i + 1]);
+  if (unanswered.length) { result.textContent = "尚未作答：第 " + unanswered.join("、") + " 題"; return; }
+  if (SUPABASE_URL.includes("YOUR-PROJECT")) { result.textContent = "尚未設定 Supabase，請通知老師。"; return; }
+
+  submitBtn.disabled = true;
+  result.textContent = "送出中…";
+  try {
+    const data = await sendToSupabase({ p_student_id: sid, p_name: sname, p_answers: picked.map(p => Number(p.value)) });
+    boxes.forEach((box, i) => {
+      picked[i].parentElement.classList.add(data.wrong.includes(i + 1) ? "wrong" : "correct");
+      box.disabled = true;
+    });
+    result.textContent = `${sname}（${sid}）得分 ${data.score} 分，成績已儲存。`;
+  } catch (err) {
+    result.textContent = err instanceof TypeError ? "連線失敗，請檢查網路後再按一次「交卷」。" : err.message;
+    submitBtn.disabled = false;
+  }
+});
+
+document.getElementById("reset").addEventListener("click", () => location.reload());
+</script>
+</body>
+</html>
