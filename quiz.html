@@ -32,8 +32,8 @@
 
 <script>
 // ▼▼ 請填入您的 Supabase 專案設定（Project Settings > API Keys）▼▼
-const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-const SUPABASE_KEY = "YOUR-PUBLISHABLE-KEY";   // publishable 或 anon key，切勿填 secret / service_role
+const SUPABASE_URL = "https://xrckywiwvnyvqvexxbbc.supabase.co/";
+const SUPABASE_KEY = "sb_publishable_IEEogSjws7JUY5NnRaWJ6Q_zMJzEi0PY";   // publishable 或 anon key，切勿填 secret / service_role
 // ▲▲ ------------------------------------------------------------ ▲▲
 
 // q:題目  code:程式片段  opts:選項（標準答案只存在資料庫端）
@@ -98,7 +98,7 @@ const ERRORS = {
 async function sendToSupabase(body) {
   const headers = { "Content-Type": "application/json", apikey: SUPABASE_KEY };
   if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;  // 舊式 anon key
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_quiz`, { method: "POST", headers, body: JSON.stringify(body) });
+  const res = await fetch(`${new URL(SUPABASE_URL.trim()).origin}/rest/v1/rpc/submit_quiz`, { method: "POST", headers, body: JSON.stringify(body) });
   const data = await res.json();
   if (!res.ok) throw new Error(ERRORS[data.message] || "存檔失敗：" + (data.message || res.status));
   return data;
