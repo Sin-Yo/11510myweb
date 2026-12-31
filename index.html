@@ -1,287 +1,136 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="scroll-smooth">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>黃信育 | 資訊專業個人網站</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        tech: {
-                            dark: '#0f172a',    // slate-900
-                            darker: '#020617',  // slate-950
-                            card: '#1e293b',    // slate-800
-                            accent: '#22d3ee',  // cyan-400
-                            text: '#cbd5e1',    // slate-300
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Noto Sans TC', 'sans-serif'],
-                        mono: ['Fira Code', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <!-- Google Fonts: Noto Sans TC & Fira Code -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        body {
-            background-color: #020617; /* tech.darker */
-            color: #cbd5e1; /* tech.text */
-        }
-        
-        /* Scroll Reveal Animations */
-        .reveal-up {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
-        }
-        .reveal-up.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Typewriter Cursor */
-        .cursor::after {
-            content: '|';
-            animation: blink 1s step-start infinite;
-            color: #22d3ee;
-        }
-        @keyframes blink {
-            50% { opacity: 0; }
-        }
-
-        /* Glowing Effects for Tech Vibe */
-        .glow-hover:hover {
-            box-shadow: 0 0 15px rgba(34, 211, 238, 0.3);
-            border-color: #22d3ee;
-        }
-        
-        /* Glassmorphism Navbar */
-        .glass-nav {
-            background: rgba(2, 6, 23, 0.8);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS 與 JavaScript 小測驗</title>
+<style>
+  body { font-family: "Microsoft JhengHei", sans-serif; background: #f5f7fa; color: #222; max-width: 760px; margin: 0 auto; padding: 24px; line-height: 1.6; }
+  h1 { color: #0b3c5d; }
+  fieldset { background: #fff; border: 1px solid #d5dde5; border-radius: 10px; margin: 0 0 16px; padding: 16px 20px; }
+  legend { font-weight: bold; padding: 0 6px; }
+  label { display: block; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+  label:hover { background: #e3f0fa; }
+  label.correct { background: #d8f3dc; }
+  label.wrong { background: #ffd9d9; }
+  code, pre { font-family: Consolas, monospace; background: #eef1f4; border-radius: 4px; }
+  code { padding: 0 4px; }
+  pre { padding: 10px 14px; white-space: pre-wrap; }
+  button { font-size: 16px; padding: 8px 20px; margin-right: 8px; border: 0; border-radius: 6px; background: #328cc1; color: #fff; cursor: pointer; }
+  #result { font-size: 20px; font-weight: bold; }
+  input[type=text] { font-size: 16px; padding: 4px 8px; }
+</style>
 </head>
-<body class="antialiased font-sans selection:bg-tech-accent selection:text-tech-darker">
+<body>
+<h1>CSS 與 JavaScript 小測驗</h1>
+<p>共 10 題單選題，每題 10 分。填寫學號、姓名並作答完畢後按「交卷」，每人限交一次。</p>
+<p>學號：<input type="text" id="sid" maxlength="20">　姓名：<input type="text" id="sname" maxlength="30"></p>
+<form id="quiz"></form>
+<button type="button" id="submit">交卷</button>
+<button type="button" id="reset">重新作答</button>
+<p id="result" aria-live="polite"></p>
 
-    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
-        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
-            <a href="#home" class="text-xl font-bold text-white tracking-widest flex items-center gap-2">
-                <i class="fa-solid fa-terminal text-tech-accent"></i> 
-                <span>HsinYu<span class="text-tech-accent">.</span></span>
-            </a>
-            
-            <div class="hidden md:flex space-x-8 text-sm font-mono text-tech-text">
-                <a href="#home" class="hover:text-tech-accent transition-colors">01.Home</a>
-                <a href="#about" class="hover:text-tech-accent transition-colors">02.About</a>
-                <a href="#skills" class="hover:text-tech-accent transition-colors">03.Skills</a>
-                <a href="#contact" class="hover:text-tech-accent transition-colors">04.Contact</a>
-            </div>
-        </div>
-    </nav>
+<script>
+// ▼▼ 請填入您的 Supabase 專案設定（Project Settings > API Keys）▼▼
+const SUPABASE_URL = "https://xrckywiwvnyvqvexxbbc.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_IEEogSjws7JUY5NnRaWJ6Q_zMJzEi0P";   // publishable 或 anon key，切勿填 secret / service_role
+// ▲▲ ------------------------------------------------------------ ▲▲
 
-    <header id="home" class="min-h-screen flex flex-col justify-center items-center px-6 pt-20 relative overflow-hidden">
-        <!-- Background Grid Effect -->
-        <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none -z-10"></div>
+// q:題目  code:程式片段  opts:選項（標準答案只存在資料庫端）
+const questions = [
+  { q: "依照下列 CSS，<h1> 標題文字會是什麼顏色？", code: "h1 { color: blue; font-size: 24px; }\np  { color: red;  font-size: 16px; }",
+    opts: ["紅色", "藍色", "黑色", "綠色"] },
+  { q: "CSS 規則 p { color: red; } 中的 p 代表什麼？",
+    opts: ["id 為 p 的元素", "class 為 p 的元素", "網頁中所有的 <p> 元素", "只有第一個 <p> 元素"] },
+  { q: "範例 csstest.html 中，CSS 樣式寫在哪個標籤裡？",
+    opts: ["<style>", "<script>", "<css>", "<body>"] },
+  { q: "下列樣式何時會生效？", code: ".minimal-hover:hover {\n  transform: translateY(-2px);\n}",
+    opts: ["網頁一載入時", "按下鍵盤時", "捲動網頁時", "滑鼠移到 class 為 minimal-hover 的元素上時"] },
+  { q: "document.getElementById('demo') 的作用是什麼？",
+    opts: ["建立一個名為 demo 的新元素", "取得 id 為 demo 的元素", "取得所有 class 為 demo 的元素", "刪除 id 為 demo 的元素"] },
+  { q: "按下按鈕後會發生什麼事？", code: "<p id=\"demo\">JavaScript can change HTML content.</p>\n<button onclick=\"document.getElementById('demo').innerHTML = 'Hello JavaScript!'\">Click Me!</button>",
+    opts: ["段落文字被換成 Hello JavaScript!", "段落後面再加上 Hello JavaScript!", "跳出警告視窗顯示 Hello JavaScript!", "按鈕文字變成 Hello JavaScript!"] },
+  { q: "在按鈕的 onclick 中執行 innerHTML = Date()，會顯示什麼？",
+    opts: ["文字「Date()」", "網頁最後修改日期", "按下按鈕當時的日期與時間", "固定顯示 1970 年 1 月 1 日"] },
+  { q: "要用 JavaScript 把段落字型放大為 35px，哪一行正確？",
+    opts: ["document.getElementById('demo').fontSize = '35px'", "document.getElementById('demo').style.font-size = '35px'", "document.getElementById('demo').css.fontSize = '35px'", "document.getElementById('demo').style.fontSize = '35px'"] },
+  { q: "執行下列程式後，段落會如何？", code: "document.getElementById('demo').style.display = 'none';",
+    opts: ["變成透明，但仍佔版面位置", "被隱藏，且不佔版面位置", "從 HTML 原始碼中永久刪除", "文字顏色變成白色"] },
+  { q: "個人網站中的這行程式有什麼作用？", code: "entry.target.classList.add('is-visible');",
+    opts: ["替元素加上 is-visible 類別，使其套用淡入後的樣式", "移除元素的 is-visible 類別", "把元素的 id 改為 is-visible", "檢查元素是否看得見並回傳 true 或 false"] }
+];
 
-        <div class="max-w-4xl w-full reveal-up">
-            <p class="font-mono text-tech-accent mb-4">Hi, my name is</p>
-            <h1 class="text-5xl md:text-7xl font-bold text-white mb-4 tracking-wide">黃信育.</h1>
-            <h2 class="text-3xl md:text-5xl font-bold text-slate-500 mb-8">開南大學 資訊管理系</h2>
-            
-            <!-- Terminal Window -->
-            <div class="bg-tech-dark rounded-lg border border-slate-700 overflow-hidden shadow-2xl max-w-2xl mt-8">
-                <div class="bg-slate-800 px-4 py-2 flex items-center gap-2">
-                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                    <span class="ml-2 text-xs font-mono text-slate-400">guest@hsinyu: ~</span>
-                </div>
-                <div class="p-6 font-mono text-sm md:text-base text-slate-300">
-                    <span class="text-green-400">➜</span> <span class="text-blue-400">~</span> <span class="text-tech-accent">./introduce.sh</span>
-                    <br>
-                    <span id="typewriter" class="mt-2 block text-gray-300 h-6"></span>
-                </div>
-            </div>
-        </div>
-    </header>
+const letters = ["A", "B", "C", "D"];
+const form = document.getElementById("quiz");
 
-    <section id="about" class="py-24 md:py-32 relative">
-        <div class="max-w-4xl mx-auto px-6">
-            <div class="flex items-center gap-4 mb-12 reveal-up">
-                <h2 class="text-2xl md:text-3xl font-bold text-white font-mono"><span class="text-tech-accent">02.</span> 關於我</h2>
-                <div class="h-[1px] bg-slate-700 flex-grow"></div>
-            </div>
-            
-            <div class="flex flex-col md:flex-row gap-12 items-center">
-                <div class="w-full md:w-3/5 reveal-up">
-                    <p class="text-slate-400 leading-relaxed mb-6">
-                        您好！我是<span class="text-tech-accent font-medium">黃信育</span>，目前就讀於<span class="text-white">開南大學資訊管理系</span>。我專注於探索資訊科技的應用，並對軟體開發充滿熱忱。我相信科技能為生活帶來改變，因此致力於將複雜的邏輯轉化為清晰、優雅的解決方案。
-                    </p>
-                    
-                    <div class="bg-tech-card border border-slate-700 rounded-lg p-6 mt-8 glow-hover transition-all duration-300">
-                        <h3 class="font-mono text-tech-accent mb-4"><i class="fa-solid fa-code-branch mr-2"></i>Interests</h3>
-                        <div class="flex gap-4">
-                            <div class="flex items-center gap-2 bg-tech-dark px-4 py-2 rounded border border-slate-700">
-                                <i class="fa-solid fa-book-open text-slate-400"></i>
-                                <span>讀書</span>
-                            </div>
-                            <div class="flex items-center gap-2 bg-tech-dark px-4 py-2 rounded border border-slate-700">
-                                <i class="fa-solid fa-dumbbell text-slate-400"></i>
-                                <span>運動</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="w-64 h-64 md:w-80 md:h-80 relative reveal-up group">
-                    <div class="absolute inset-0 border-2 border-tech-accent rounded-lg translate-x-4 translate-y-4 group-hover:translate-x-2 group-hover:translate-y-2 transition-transform duration-300 -z-10"></div>
-                    <div class="w-full h-full bg-tech-card border border-slate-700 rounded-lg overflow-hidden relative">
-                        <!-- 專業頭像佔位 -->
-                        <img src="images/myphoto.jpg" alt="黃信育" class="w-full h-full object-cover mix-blend-luminosity group-hover:mix-blend-normal transition-all duration-500">
-                        <div class="absolute inset-0 bg-tech-accent/10 group-hover:bg-transparent transition-colors duration-500"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+// 一律用 textContent，讓 <h1> 之類的文字原樣顯示
+function make(tag, text, parent) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
 
-    <section id="skills" class="py-24 md:py-32 bg-tech-dark">
-        <div class="max-w-4xl mx-auto px-6">
-            <div class="flex items-center gap-4 mb-16 reveal-up">
-                <h2 class="text-2xl md:text-3xl font-bold text-white font-mono"><span class="text-tech-accent">03.</span> 專業技能</h2>
-                <div class="h-[1px] bg-slate-700 flex-grow"></div>
-            </div>
+questions.forEach((item, i) => {
+  const box = make("fieldset", "", form);
+  make("legend", `第 ${i + 1} 題`, box);
+  make("div", item.q, box);
+  if (item.code) make("pre", item.code, box);
+  item.opts.forEach((opt, j) => {
+    const label = make("label", "", box);
+    const radio = make("input", "", label);
+    radio.type = "radio";
+    radio.name = "q" + i;
+    radio.value = j;
+    label.appendChild(document.createTextNode(` (${letters[j]}) ${opt}`));
+  });
+});
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                
-                <!-- Skill Card 1 -->
-                <div class="bg-tech-card border border-slate-700 p-8 rounded-xl glow-hover transition-all duration-300 reveal-up">
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="w-12 h-12 rounded bg-tech-dark flex items-center justify-center border border-slate-600">
-                            <i class="fa-solid fa-laptop-code text-2xl text-tech-accent"></i>
-                        </div>
-                        <h3 class="text-xl font-bold text-white">寫代碼 <span class="text-slate-500 text-sm font-mono font-normal block">Coding & Development</span></h3>
-                    </div>
-                    <p class="text-slate-400 mb-6 text-sm">
-                        專注於前端與後端技術整合，具備邏輯思考能力，能將需求轉化為實際的程式碼架構。
-                    </p>
-                    <div class="flex flex-wrap gap-2 font-mono text-xs">
-                        <span class="px-3 py-1 bg-tech-dark border border-slate-600 text-tech-accent rounded">HTML5</span>
-                        <span class="px-3 py-1 bg-tech-dark border border-slate-600 text-tech-accent rounded">CSS3</span>
-                        <span class="px-3 py-1 bg-tech-dark border border-slate-600 text-tech-accent rounded">JavaScript</span>
-                        <span class="px-3 py-1 bg-tech-dark border border-slate-600 text-tech-accent rounded">Python</span>
-                        <span class="px-3 py-1 bg-tech-dark border border-slate-600 text-tech-accent rounded">MySQL</span>
-                    </div>
-                </div>
+const submitBtn = document.getElementById("submit");
+const result = document.getElementById("result");
+const ERRORS = {
+  ALREADY_SUBMITTED: "這個學號已經交過卷了。",
+  INVALID_STUDENT: "學號或姓名格式不正確。",
+  INVALID_ANSWERS: "作答資料不完整。"
+};
 
-                <!-- Skill Card 2 -->
-                <div class="bg-tech-card border border-slate-700 p-8 rounded-xl glow-hover transition-all duration-300 reveal-up" style="transition-delay: 100ms;">
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="w-12 h-12 rounded bg-tech-dark flex items-center justify-center border border-slate-600">
-                            <i class="fa-solid fa-share-nodes text-2xl text-tech-accent"></i>
-                        </div>
-                        <h3 class="text-xl font-bold text-white">分享 <span class="text-slate-500 text-sm font-mono font-normal block">Knowledge Sharing</span></h3>
-                    </div>
-                    <p class="text-slate-400 mb-6 text-sm">
-                        喜歡在團隊中交流技術，記錄開發過程中的踩坑經驗，透過分享來鞏固知識並幫助他人。
-                    </p>
-                    <div class="flex flex-wrap gap-2 font-mono text-xs">
-                        <span class="px-3 py-1 bg-tech-dark border border-slate-600 text-slate-300 rounded">Technical Writing</span>
-                        <span class="px-3 py-1 bg-tech-dark border border-slate-600 text-slate-300 rounded">Mentoring</span>
-                        <span class="px-3 py-1 bg-tech-dark border border-slate-600 text-slate-300 rounded">Teamwork</span>
-                    </div>
-                </div>
+// 呼叫資料庫函式 submit_quiz：評分與存檔都在 Supabase 端完成
+async function sendToSupabase(body) {
+  const headers = { "Content-Type": "application/json", apikey: SUPABASE_KEY };
+  if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;  // 舊式 anon key
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_quiz`, { method: "POST", headers, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(ERRORS[data.message] || "存檔失敗：" + (data.message || res.status));
+  return data;
+}
 
-            </div>
-        </div>
-    </section>
+submitBtn.addEventListener("click", async () => {
+  const sid = document.getElementById("sid").value.trim();
+  const sname = document.getElementById("sname").value.trim();
+  if (!sid || !sname) { result.textContent = "請先填寫學號與姓名。"; return; }
 
-    <section id="contact" class="py-32 relative">
-        <div class="max-w-2xl mx-auto px-6 text-center reveal-up">
-            <p class="font-mono text-tech-accent mb-4">04. What's Next?</p>
-            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Get In Touch</h2>
-            <p class="text-slate-400 mb-12">
-                無論是技術交流、專案合作，還是想打個招呼，我的收件匣隨時為您敞開。我會盡快回覆您的訊息！
-            </p>
-            
-            <a href="mailto:hyhuang@mail.lit.edu.tw" class="inline-block px-8 py-4 bg-transparent border border-tech-accent text-tech-accent font-mono rounded hover:bg-tech-accent/10 transition-colors duration-300 mb-16">
-                Say Hello <i class="fa-regular fa-paper-plane ml-2"></i>
-            </a>
+  const boxes = [...form.querySelectorAll("fieldset")];
+  const picked = boxes.map(box => box.querySelector("input:checked"));
+  const unanswered = picked.flatMap((p, i) => p ? [] : [i + 1]);
+  if (unanswered.length) { result.textContent = "尚未作答：第 " + unanswered.join("、") + " 題"; return; }
+  if (SUPABASE_URL.includes("YOUR-PROJECT")) { result.textContent = "尚未設定 Supabase，請通知老師。"; return; }
 
-            <div class="flex justify-center gap-6">
-                <a href="#" class="w-12 h-12 flex items-center justify-center rounded-full bg-tech-card border border-slate-700 text-slate-400 hover:text-tech-accent hover:border-tech-accent transition-all duration-300">
-                    <i class="fa-solid fa-envelope text-xl"></i>
-                </a>
-                <a href="#" class="w-12 h-12 flex items-center justify-center rounded-full bg-tech-card border border-slate-700 text-slate-400 hover:text-[#00B900] hover:border-[#00B900] transition-all duration-300">
-                    <i class="fa-brands fa-line text-xl"></i>
-                </a>
-                <a href="#" class="w-12 h-12 flex items-center justify-center rounded-full bg-tech-card border border-slate-700 text-slate-400 hover:text-[#E1306C] hover:border-[#E1306C] transition-all duration-300">
-                    <i class="fa-brands fa-instagram text-xl"></i>
-                </a>
-            </div>
-        </div>
-    </section>
+  submitBtn.disabled = true;
+  result.textContent = "送出中…";
+  try {
+    const data = await sendToSupabase({ p_student_id: sid, p_name: sname, p_answers: picked.map(p => Number(p.value)) });
+    boxes.forEach((box, i) => {
+      picked[i].parentElement.classList.add(data.wrong.includes(i + 1) ? "wrong" : "correct");
+      box.disabled = true;
+    });
+    result.textContent = `${sname}（${sid}）得分 ${data.score} 分，成績已儲存。`;
+  } catch (err) {
+    result.textContent = err instanceof TypeError ? "連線失敗，請檢查網路後再按一次「交卷」。" : err.message;
+    submitBtn.disabled = false;
+  }
+});
 
-    <footer class="py-6 text-center font-mono text-xs text-slate-500 border-t border-slate-800">
-        <p>Designed & Built by Hsin-Yu Huang.</p>
-        <p class="mt-1">&copy; 2026 All rights reserved.</p>
-    </footer>
-
-    <script>
-        // Terminal Typewriter Effect
-        const textToType = "喜歡簡單生活，也喜歡認真對待每一件事。";
-        const typewriterElement = document.getElementById('typewriter');
-        let index = 0;
-
-        function typeWriter() {
-            if (index < textToType.length) {
-                typewriterElement.innerHTML = textToType.substring(0, index + 1) + '<span class="cursor"></span>';
-                index++;
-                setTimeout(typeWriter, 100 + Math.random() * 50); // Random typing speed
-            }
-        }
-
-        // Delay typing effect slightly after load
-        setTimeout(typeWriter, 1000);
-
-        // Scroll Reveal via Intersection Observer
-        document.addEventListener("DOMContentLoaded", () => {
-            const observerOptions = {
-                root: null,
-                rootMargin: '0px',
-                threshold: 0.1
-            };
-
-            const observer = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, observerOptions);
-
-            const revealElements = document.querySelectorAll('.reveal-up');
-            revealElements.forEach(el => observer.observe(el));
-        });
-    </script>
+document.getElementById("reset").addEventListener("click", () => location.reload());
+</script>
 </body>
 </html>
